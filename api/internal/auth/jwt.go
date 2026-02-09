@@ -16,8 +16,9 @@ const (
 )
 
 type UserClaims struct {
-	Username string `json:"username"`
-	Role     Role   `json:"role"`
+	Username  string `json:"username"`
+	Role      Role   `json:"role"`
+	SessionId string `json:"sessionId"`
 	jwt.RegisteredClaims
 }
 
@@ -25,10 +26,11 @@ func (z *UserClaims) IsAdmin() bool {
 	return strings.EqualFold(string(z.Role), "admin")
 }
 
-func NewToken(username string, role Role, secretKey []byte) (string, error) {
+func NewToken(username, sessionId string, role Role, secretKey []byte) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, UserClaims{
-		Username: username,
-		Role:     role,
+		Username:  username,
+		Role:      role,
+		SessionId: sessionId,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   username,
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24 * 7)),

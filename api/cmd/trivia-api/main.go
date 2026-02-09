@@ -3,10 +3,14 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
+	"os/signal"
 	"path"
 	"strings"
+	"syscall"
 
 	log "github.com/sirupsen/logrus"
+	"github.com/thatjames/trivia-site/internal/web"
 )
 
 // flags
@@ -33,6 +37,14 @@ func main() {
 	}
 
 	log.Info("Starting version ", version)
+	webServer := web.NewWebServer(web.WebServerOpts{
+		Address: ":8080",
+	})
+	webServer.Start()
+
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	<-sigChan
 }
 
 type logFormatFunc func(*log.Entry) ([]byte, error)
