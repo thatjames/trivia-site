@@ -10,13 +10,15 @@ import (
 	"syscall"
 
 	log "github.com/sirupsen/logrus"
+	"github.com/thatjames/trivia-site/internal/config"
 	"github.com/thatjames/trivia-site/internal/web"
 )
 
 // flags
 var (
-	trace bool
-	debug bool
+	trace      bool
+	debug      bool
+	configFile string
 )
 
 var (
@@ -26,6 +28,7 @@ var (
 func main() {
 	flag.BoolVar(&trace, "trace", false, "trace logging")
 	flag.BoolVar(&debug, "debug", false, "debug logging")
+	flag.StringVar(&configFile, "config", "config.yaml", "path to config file")
 	flag.Parse()
 
 	log.SetFormatter(logFormatFunc(formatLogEntry))
@@ -35,10 +38,18 @@ func main() {
 	case trace:
 		log.SetLevel(log.TraceLevel)
 	}
-
 	log.Info("Starting version ", version)
+	log.Debug("Loading config file", configFile)
+	if err := config.LoadConfig(configFile); err != nil {
+		log.Fatal(err)
+	}
+	secretKey := os.Getenv("SECRET_KEY")
+	if secretKey == "" {
+		log.Fatal("SECRET_KEY environment variable not set")
+	}
 	webServer := web.NewWebServer(web.WebServerOpts{
-		Address: ":8080",
+		Address:   config.Config.Address,
+		SecretKey: secretKey,
 	})
 	webServer.Start()
 
