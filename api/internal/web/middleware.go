@@ -10,10 +10,21 @@ const (
 	AuthContextKey = "context"
 )
 
+type statusRecorder struct {
+	statusCode int
+	http.ResponseWriter
+}
+
+func (z *statusRecorder) WriteHeader(statusCode int) {
+	z.statusCode = statusCode
+	z.ResponseWriter.WriteHeader(statusCode)
+}
+
 func loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Info("Request: ", r.URL.Path)
-		next.ServeHTTP(w, r)
+		rec := statusRecorder{ResponseWriter: w, statusCode: http.StatusOK} // default to 200 because it isn't called if there is no error
+		next.ServeHTTP(&rec, r)
+		log.Infof("Request: [%s] %s - %d ", r.Method, r.URL.Path, rec.statusCode)
 	})
 }
 

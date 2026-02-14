@@ -39,7 +39,7 @@ func main() {
 		log.SetLevel(log.TraceLevel)
 	}
 	log.Info("Starting version ", version)
-	log.Debug("Loading config file", configFile)
+	log.Debug("Loading config file ", configFile)
 	if err := config.LoadConfig(configFile); err != nil {
 		log.Fatal(err)
 	}
